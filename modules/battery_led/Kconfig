@@ -1,0 +1,25 @@
+config LP_BATTERY_LED
+    bool "Blink the low-battery LED (LED1 on P0 / nRF P0.08)"
+    default y if SHIELD_LP_NUMPAD
+    depends on ZMK_BATTERY_REPORTING
+
+if LP_BATTERY_LED
+
+config LP_BATTERY_LED_THRESHOLD
+    int "Blink at or below this battery percentage"
+    default 15
+    range 0 100
+
+config LP_BATTERY_LED_INTERVAL_MS
+    int "Time between blinks while the battery is low (ms)"
+    default 5000
+
+config LP_BATTERY_LED_ON_MS
+    int "Length of each blink (ms)"
+    default 60
+
+config LP_BATTERY_LED_BOOT_MS
+    int "Length of one flash at power-on, to show the LED works (0 = off)"
+    default 300
+
+endif

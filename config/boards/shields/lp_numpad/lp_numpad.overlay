@@ -11,6 +11,12 @@
         zmk,matrix-transform = &default_transform;
     };
 
+    /* Low-battery LED (LED1 + 1k R1): P0 -> R -> LED -> GND, active high. Driven by
+     * modules/battery_led (blinks below CONFIG_LP_BATTERY_LED_THRESHOLD %). */
+    zephyr,user {
+        battery-led-gpios = <&pro_micro 0 GPIO_ACTIVE_HIGH>;
+    };
+
     kscan0: kscan {
         compatible = "zmk,kscan-gpio-matrix";
         diode-direction = "col2row";

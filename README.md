@@ -143,7 +143,8 @@ low-battery LED, which is on the front.
 
 The ZMK config is in `config/` (shield `lp_numpad`, pinned to ZMK v0.3, board `nice_nano_v2`):
 `boards/shields/lp_numpad/lp_numpad.overlay` (matrix pins), `lp_numpad.keymap`, `lp_numpad.conf`, `build.yaml`.
-GitHub Actions (`.github/workflows/build.yml`) builds it on every push that touches `config/`.
+The low-battery LED code is a small Zephyr module in `modules/battery_led/`, loaded through `zephyr/module.yml`.
+GitHub Actions (`.github/workflows/build.yml`) builds it on every push that touches `config/`, `modules/` or `zephyr/`.
 
 The matrix is 4 columns × 6 rows, diodes column → row (`col2row`):
 
@@ -181,8 +182,12 @@ pairing, `-` = toggle USB/BLE, 7/8/9 = Bluetooth profile 1/2/3, 1/2 = previous/n
 previous/play/next track, 3 = mute, `+`/Enter = volume up/down, 0/. = output USB/BLE.
 The keypad keys need NumLock on; on Windows, numpad keys act as arrows when it's off.
 
-VCC (3.3 V out) isn't connected. ZMK has no built-in low-battery LED, so blinking P0 when the battery is low
-needs a small custom module (not written yet). Keep it to a blink, because a steady LED drains the battery.
+**Low-battery LED** (`modules/battery_led`): one short flash at power-on (and on wake from sleep), so you can see
+it works. Then, on battery, a 60 ms blink every 5 s while the charge is at or below 15 %. It never stays on (that
+would drain the battery), and it does nothing while USB is plugged in. Change the numbers with the
+`CONFIG_LP_BATTERY_LED_*` lines in `config/lp_numpad.conf`.
+
+VCC (3.3 V out) isn't connected.
 
 ## Rebuilding from source
 

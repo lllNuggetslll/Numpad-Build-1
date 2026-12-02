@@ -537,11 +537,20 @@ Ergogen emits cases as **JSCAD v1** files (`output_*/cases/*.jscad`), geometry i
   `config/west.yml` (Zephyr 3.5, board name `nice_nano_v2`; newer ZMK renamed boards). Shield `lp_numpad` in
   `config/boards/shields/lp_numpad/`; keymap/conf in `config/`. `build.yaml` also builds `settings_reset`.
 - `.github/workflows/build.yml` calls ZMK's `build-user-config.yml@v0.3` with
-  `build_matrix_path: config/build.yaml`, on pushes touching `config/**`. **`config_path` must stay `config` at
+  `build_matrix_path: config/build.yaml`, on pushes touching `config/**`, `modules/**` or `zephyr/**`. **`config_path` must stay `config` at
   the repo root**: the workflow runs `west init -l <config_path>` and `west build -s zmk/app` from the base
   dir, so a nested config path (e.g. `firmware/config`) puts zmk in the wrong folder.
 - Pins are the Pro Micro D-numbers the ceoloide footprint labels them with: `&pro_micro 19` = P19 etc.
   Matrix transform rows 0..5 = R1 (top, controller end) .. R6; cols 0..3 = C1..C4. Missing RC: (3,3), (5,1), (5,3).
+- **Low-battery LED (2026-12-01):** `modules/battery_led/` (Kconfig `LP_BATTERY_LED*`, default on for the
+  `lp_numpad` shield, depends on `ZMK_BATTERY_REPORTING`, now set in the conf). The repo root is a Zephyr module
+  (`zephyr/module.yml`): ZMK v0.3's workflow passes `-DZMK_EXTRA_MODULES=<repo>` when that file exists. The C file
+  is added to ZMK's `app` target (`target_sources_ifdef`) so ZMK's private headers resolve. Pin comes from the
+  overlay's `zephyr,user { battery-led-gpios = <&pro_micro 0 ...>; }` (D0 = P0.08; uart0 is disabled on the
+  nice_nano board, so the pin is free). Behaviour: 300 ms flash at boot; while on battery and SoC <= 15 %, 60 ms
+  every 5 s, driven by battery/USB events; forced off on `ZMK_ACTIVITY_SLEEP` (nRF outputs latch in System OFF).
+  The vbatt node is `zmk,battery-nrf-vddh`, i.e. it measures RAW, so it reads ~100 % on USB and 0 with the switch off.
+  **`firmware/` is gitignored** (downloaded .uf2s live there), so the module is in `modules/`.
 - **Windows reconnect loop (2026-11-25):** after every power cycle Windows flipped "Connected"/"Driver error" (HID
   service code 10) until remove + re-pair. Host: a **Barrot BT 5.4 USB dongle** (VID 33FA; the built-in MediaTek
   RZ616 is disabled, problem 22). The dongle logs "can't store link keys", "no hardware LE advertisement filtering",
@@ -598,6 +607,4 @@ Ergogen emits cases as **JSCAD v1** files (`output_*/cases/*.jscad`), geometry i
 - Assembly reminder: sand 1.1mm off the stab-facing solder tab of the three 2u sockets before soldering
   (resolved by the user's choice; see Case → Socket model).
 - Case: verify part heights against real parts (the nano header gap is measured at 2.3; socket height is confirmed at 1.85 by its drawing).
-- ZMK has no built-in low-battery LED. It needs a module or ~50 lines of custom code that blinks P0
-  (nRF P0.08) when the battery is low. Blink only; leaving it on drains the battery.
-- Low-battery LED module for ZMK (P0) is still unwritten.
+- Low-battery LED firmware: written 2026-12-01 (see Firmware); flash it and confirm the power-on flash on a real board.

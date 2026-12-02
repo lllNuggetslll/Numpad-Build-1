@@ -1,0 +1,6 @@
+# Makes this repo a Zephyr module, so ZMK's GitHub build (build-user-config.yml) loads it with
+# -DZMK_EXTRA_MODULES. It holds the low-battery LED code in modules/battery_led/.
+name: lp-numpad
+build:
+  cmake: modules/battery_led
+  kconfig: modules/battery_led/Kconfig
